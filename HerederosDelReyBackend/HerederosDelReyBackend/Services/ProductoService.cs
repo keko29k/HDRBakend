@@ -23,6 +23,7 @@ namespace HerederosDelReyBackend.Services
         public async Task<ProductoDto> AddAsync(ProductoCreateDto dto)
         {
             await ValidarCodigosAsync(dto.Codigo, dto.CodigoBarras, null);
+            ValidarPrecios(dto.PrecioCompra, dto.PrecioVenta);
 
             var Objeto = _mapper.Map<Producto>(dto);
             Objeto.Codigo = Objeto.Codigo.Trim();
@@ -68,6 +69,7 @@ namespace HerederosDelReyBackend.Services
                 return false;
 
             await ValidarCodigosAsync(dto.Codigo, dto.CodigoBarras, id);
+            ValidarPrecios(dto.PrecioCompra, dto.PrecioVenta);
 
             objeto.IdCategoria = dto.IdCategoria;
             objeto.IdMarca = dto.IdMarca;
@@ -93,6 +95,19 @@ namespace HerederosDelReyBackend.Services
             await _unitOfWork.SaveChangesAsync();
 
             return true;
+        }
+
+        // Precios coherentes: no negativos, venta mayor a 0 y no menor que la compra.
+        private static void ValidarPrecios(decimal precioCompra, decimal precioVenta)
+        {
+            if (precioCompra < 0)
+                throw new ValidacionException("El precio de compra no puede ser negativo.");
+
+            if (precioVenta <= 0)
+                throw new ValidacionException("El precio de venta debe ser mayor a 0.");
+
+            if (precioVenta < precioCompra)
+                throw new ValidacionException("El precio de venta no puede ser menor al de compra.");
         }
 
         // El código es único en la base de datos (incluye productos eliminados)

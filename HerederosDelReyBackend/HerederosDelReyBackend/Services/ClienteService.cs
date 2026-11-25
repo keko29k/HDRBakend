@@ -24,6 +24,7 @@ public class ClienteService : IClienteService
     public async Task<ClienteDto> AddAsync(ClienteCreateDto dto)
     {
         await ValidarNitUnicoAsync(dto.NitCi, null);
+        ValidarFechaNacimiento(dto.FechaNacimiento);
 
         var Objeto = _mapper.Map<Cliente>(dto);
         Objeto.NitCi = string.IsNullOrWhiteSpace(Objeto.NitCi) ? null : Objeto.NitCi.Trim();
@@ -70,6 +71,7 @@ public class ClienteService : IClienteService
             return false;
 
         await ValidarNitUnicoAsync(dto.NitCi, id);
+        ValidarFechaNacimiento(dto.FechaNacimiento);
 
         Cliente.Nombres = dto.Nombres;
         Cliente.Apellidos = dto.Apellidos;
@@ -99,6 +101,32 @@ public class ClienteService : IClienteService
 
         if (existe)
             throw new DatoDuplicadoException($"Ya existe un cliente con el NIT/CI {valor}.");
+    }
+
+    // La fecha de nacimiento es opcional, pero si se envía debe ser coherente:
+    // anterior a hoy y con una edad entre 18 y 110 años (igual que el formulario).
+    private const int EdadMinimaCliente = 18;
+    private const int EdadMaximaCliente = 110;
+
+    private static void ValidarFechaNacimiento(DateOnly? fecha)
+    {
+        if (!fecha.HasValue)
+            return;
+
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+
+        if (fecha.Value >= hoy)
+            throw new ValidacionException("La fecha de nacimiento debe ser anterior a hoy.");
+
+        var edad = hoy.Year - fecha.Value.Year;
+        if (fecha.Value > hoy.AddYears(-edad))
+            edad--;
+
+        if (edad < EdadMinimaCliente)
+            throw new ValidacionException($"El cliente debe tener al menos {EdadMinimaCliente} años.");
+
+        if (edad > EdadMaximaCliente)
+            throw new ValidacionException($"La edad no puede superar los {EdadMaximaCliente} años.");
     }
 
     public async Task<ApiResponse<IEnumerable<ClienteDto>>> GetAllAsync(PostQueryFilter filter)

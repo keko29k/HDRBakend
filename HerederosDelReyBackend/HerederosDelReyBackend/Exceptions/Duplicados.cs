@@ -18,6 +18,10 @@ namespace HerederosDelReyBackend.Exceptions
             {
                 return (default!, new ConflictObjectResult(new { mensaje = ex.Message }));
             }
+            catch (ValidacionException ex)
+            {
+                return (default!, new BadRequestObjectResult(new { mensaje = ex.Message }));
+            }
         }
     }
 }

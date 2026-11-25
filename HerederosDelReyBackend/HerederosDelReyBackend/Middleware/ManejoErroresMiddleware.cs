@@ -27,6 +27,11 @@ namespace HerederosDelReyBackend.Middleware
                 context.Response.StatusCode = StatusCodes.Status409Conflict;
                 await context.Response.WriteAsJsonAsync(new { mensaje = ex.Message });
             }
+            catch (ValidacionException ex) when (!context.Response.HasStarted)
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                await context.Response.WriteAsJsonAsync(new { mensaje = ex.Message });
+            }
         }
     }
 }
