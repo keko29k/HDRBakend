@@ -3,6 +3,7 @@ using HerederosDelReyBackend.DTOs.DTO;
 using HerederosDelReyBackend.DTOs.DTO_CREATE;
 using HerederosDelReyBackend.DTOs.DTO_UPDATE;
 using HerederosDelReyBackend.Interfaces;
+using HerederosDelReyBackend.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -19,9 +20,18 @@ namespace HerederosDelReyBackend.Controllers
             _service = service;
         }
 
+        // El vendedor solo recibe los lotes de su sucursal; el administrador, todos.
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetAll()
-        => Ok(await _service.GetAllAsync());
+        {
+            var lotes = await _service.GetAllAsync();
+            var idSucursal = User.SucursalVisible(null);
+
+            return Ok(idSucursal.HasValue
+                ? lotes.Where(l => l.IdSucursal == idSucursal.Value)
+                : lotes);
+        }
 
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
@@ -70,15 +80,21 @@ namespace HerederosDelReyBackend.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpGet("Paginacion")]
         public async Task<IActionResult> GetAllPag([FromQuery] PostQueryFilter filter)
         {
+            // Vendedor: solo su sucursal. Administrador: la que elija (o todas).
+            filter.IdSucursal = User.SucursalVisible(filter.IdSucursal);
+
             var response = await _service.GetAllAsync(filter);
             return Ok(response);
         }
 
         // GET api/Lote/vencimientos?idSucursal=1&dias=90
         // Lotes con stock vencidos o que vencen dentro de "dias" (por defecto 90).
+        // El vendedor siempre recibe solo los de su sucursal.
+        [Authorize]
         [HttpGet("vencimientos")]
         public async Task<IActionResult> GetVencimientos(
             [FromQuery] int? idSucursal,
@@ -86,6 +102,8 @@ namespace HerederosDelReyBackend.Controllers
         {
             if (dias < 1 || dias > 365)
                 return BadRequest(new { mensaje = "El rango de días debe estar entre 1 y 365." });
+
+            idSucursal = User.SucursalVisible(idSucursal);
 
             var lotes = await _service.GetVencimientosAsync(idSucursal, dias);
 

@@ -14,5 +14,6 @@ namespace HerederosDelReyBackend.Interfaces
         Task<bool> UpdateAsync(int id, InventarioSucursalUpdateDto dto);
         Task<bool> DeleteAsync(int id);
         Task<ApiResponse<IEnumerable<InventarioSucursalDto>>> GetAllAsync(PostQueryFilter filter);
+        Task GuardarLimitesAsync(StockLimitesDto dto);
     }
 }

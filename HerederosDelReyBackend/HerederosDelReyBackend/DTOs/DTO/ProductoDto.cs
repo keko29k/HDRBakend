@@ -33,6 +33,11 @@
 
         public decimal StockActual { get; set; }
 
+        // Límites de la sucursal consultada (solo en el inventario por sucursal).
+        public decimal StockMinimo { get; set; }
+
+        public decimal? StockMaximo { get; set; }
+
 
     }
     

@@ -54,12 +54,30 @@ namespace HerederosDelReyBackend.Repositories
                     l.IdSucursal == idSucursal &&
                     l.CantidadDisponible > 0
                 ))
-                .Where(x => x.Lotes.Any(l =>
+                .AsQueryable();
+
+            if (filter.SoloStockBajo)
+            {
+                // Productos con stock mínimo definido en esta sucursal cuyo stock
+                // (suma de lotes activos) está en el mínimo o por debajo.
+                // Incluye los agotados, que no tienen lotes con saldo.
+                query = query.Where(x => x.InventarioSucursals.Any(i =>
+                    !i.Estado &&
+                    i.IdSucursal == idSucursal &&
+                    i.StockMinimo > 0 &&
+                    (x.Lotes
+                        .Where(l => !l.Estado && l.IdSucursal == idSucursal && l.CantidadDisponible > 0)
+                        .Sum(l => (decimal?)l.CantidadDisponible) ?? 0) <= i.StockMinimo
+                ));
+            }
+            else
+            {
+                query = query.Where(x => x.Lotes.Any(l =>
                     !l.Estado &&
                     l.IdSucursal == idSucursal &&
                     l.CantidadDisponible > 0
-                ))
-                .AsQueryable();
+                ));
+            }
 
             // Búsqueda de productos
             if (!string.IsNullOrWhiteSpace(filter.Buscar))

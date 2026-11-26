@@ -2,6 +2,8 @@
 using HerederosDelReyBackend.DTOs.DTO_CREATE;
 using HerederosDelReyBackend.DTOs.DTO_UPDATE;
 using HerederosDelReyBackend.Interfaces;
+using HerederosDelReyBackend.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -64,6 +66,25 @@ namespace HerederosDelReyBackend.Controllers
             if (!ok)
                 return NotFound(new { mensaje = "producto no encontrado" });
 
+            return NoContent();
+        }
+
+        // Stock mínimo y máximo de un producto en una sucursal.
+        // El vendedor solo puede cambiar los de su propia sucursal.
+        [Authorize]
+        [HttpPut("stock-limites")]
+        public async Task<IActionResult> GuardarLimites(StockLimitesDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            if (!User.EsAdministrador())
+                dto.IdSucursal = User.IdSucursalToken() ?? 0;
+
+            if (dto.IdSucursal <= 0)
+                return BadRequest(new { mensaje = "Sucursal inválida" });
+
+            await _service.GuardarLimitesAsync(dto);
             return NoContent();
         }
 

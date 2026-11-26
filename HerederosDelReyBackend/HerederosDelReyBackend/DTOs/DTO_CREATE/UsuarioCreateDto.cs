@@ -24,6 +24,7 @@ namespace HerederosDelReyBackend.DTOs
         public string Rol { get; set; } = string.Empty;
 
         [MaxLength(30)]
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"^[67]\d{7}$", ErrorMessage = "El celular debe tener 8 dígitos y empezar con 6 o 7.")]
         public string? Telefono { get; set; }
 
         [MaxLength(150), EmailAddress]

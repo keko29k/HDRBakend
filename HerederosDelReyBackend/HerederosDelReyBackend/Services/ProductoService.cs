@@ -159,7 +159,25 @@ namespace HerederosDelReyBackend.Services
             var productos = await _unitOfWork.Productos
                 .GetBySucursalAsync(filter, idSucursal);
 
-            var productosDto = _mapper.Map<IEnumerable<ProductoDto>>(productos);
+            var productosDto = _mapper.Map<List<ProductoDto>>(productos);
+
+            // Agregar el stock mínimo y máximo definidos para esta sucursal.
+            var ids = productosDto.Select(p => p.Id).ToList();
+
+            var limites = await _unitOfWork.InventarioSucursal
+                .GetAllAsQueryable()
+                .Where(i => i.IdSucursal == idSucursal && ids.Contains(i.IdProducto))
+                .Select(i => new { i.IdProducto, i.StockMinimo, i.StockMaximo })
+                .ToDictionaryAsync(i => i.IdProducto);
+
+            foreach (var dto in productosDto)
+            {
+                if (limites.TryGetValue(dto.Id, out var limite))
+                {
+                    dto.StockMinimo = limite.StockMinimo;
+                    dto.StockMaximo = limite.StockMaximo;
+                }
+            }
 
             return new ApiResponse<IEnumerable<ProductoDto>>(
                 productosDto,

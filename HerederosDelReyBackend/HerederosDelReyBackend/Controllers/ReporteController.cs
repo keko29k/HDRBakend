@@ -1,4 +1,5 @@
 ﻿using HerederosDelReyBackend.Interfaces;
+using HerederosDelReyBackend.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -36,6 +37,9 @@ namespace HerederosDelReyBackend.Controllers
             [FromQuery] DateOnly hasta,
             [FromQuery] int? idSucursal)
         {
+            // El vendedor (dashboard) solo ve los números de su sucursal.
+            idSucursal = User.SucursalVisible(idSucursal);
+
             if (desde == default || hasta == default)
                 return BadRequest(new { mensaje = "Debes indicar la fecha inicial y la fecha final." });
 

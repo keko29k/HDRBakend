@@ -334,12 +334,13 @@ namespace HerederosDelReyBackend.Services
                     Sucursal = i.IdSucursalNavigation.Nombre,
                     i.StockActual,
                     i.StockMinimo,
+                    i.StockMaximo,
                     i.IdProductoNavigation.PrecioCompra
                 })
                 .ToListAsync();
 
             var stockBajo = inventario
-                .Where(i => i.StockActual <= i.StockMinimo)
+                .Where(i => i.StockMinimo > 0 && i.StockActual <= i.StockMinimo)
                 .OrderBy(i => i.StockActual - i.StockMinimo)
                 .Select(i => new ReporteStockBajoDto
                 {
@@ -347,7 +348,11 @@ namespace HerederosDelReyBackend.Services
                     Producto = i.Producto,
                     Sucursal = i.Sucursal,
                     StockActual = i.StockActual,
-                    StockMinimo = i.StockMinimo
+                    StockMinimo = i.StockMinimo,
+                    StockMaximo = i.StockMaximo,
+                    CantidadSugerida = i.StockMaximo > i.StockActual
+                        ? i.StockMaximo - i.StockActual
+                        : null
                 })
                 .ToList();
 

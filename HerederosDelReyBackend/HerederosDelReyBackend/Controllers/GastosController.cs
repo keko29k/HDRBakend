@@ -1,6 +1,8 @@
 ﻿using HerederosDelReyBackend.DTOs;
 using HerederosDelReyBackend.DTOs.DTO_CREATE;
 using HerederosDelReyBackend.Interfaces;
+using HerederosDelReyBackend.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -66,9 +68,13 @@ namespace HerederosDelReyBackend.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpGet("Paginacion")]
         public async Task<IActionResult> GetAllPag([FromQuery] PostQueryFilter filter)
         {
+            // Vendedor: solo su sucursal. Administrador: la que elija (o todas).
+            filter.IdSucursal = User.SucursalVisible(filter.IdSucursal);
+
             var response = await _service.GetAllAsync(filter);
             return Ok(response);
         }

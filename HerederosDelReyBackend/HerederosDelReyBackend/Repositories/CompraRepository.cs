@@ -20,6 +20,9 @@ namespace HerederosDelReyBackend.Repositories
             .Include(x => x.IdSucursalNavigation)
             .AsQueryable();
 
+            if (filter.IdSucursal.HasValue)
+                query = query.Where(x => x.IdSucursal == filter.IdSucursal.Value);
+
             if (!string.IsNullOrWhiteSpace(filter.Buscar))
             {
                 var buscar = filter.Buscar.ToLower();

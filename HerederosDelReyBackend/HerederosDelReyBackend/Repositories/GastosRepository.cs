@@ -15,6 +15,10 @@ namespace HerederosDelReyBackend.Repositories
         {
             var query = GetAllAsQueryable();
 
+            // El gasto pertenece a la sucursal de la caja donde se registró.
+            if (filter.IdSucursal.HasValue)
+                query = query.Where(x => x.IdCajaNavigation.IdSucursal == filter.IdSucursal.Value);
+
             if (!string.IsNullOrWhiteSpace(filter.Buscar))
             {
                 var buscar = filter.Buscar.Trim().ToLower();

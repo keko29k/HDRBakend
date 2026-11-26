@@ -128,6 +128,9 @@ namespace HerederosDelReyBackend.DTOs
         public string Sucursal { get; set; } = null!;
         public decimal StockActual { get; set; }
         public decimal StockMinimo { get; set; }
+        public decimal? StockMaximo { get; set; }
+        /// <summary>Máximo − stock actual (null si no hay máximo definido).</summary>
+        public decimal? CantidadSugerida { get; set; }
     }
 
     public class ReporteLoteVencimientoDto

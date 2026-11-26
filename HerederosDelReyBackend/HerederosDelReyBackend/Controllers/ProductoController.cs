@@ -1,6 +1,8 @@
 ﻿using HerederosDelReyBackend.DTOs;
 using HerederosDelReyBackend.Exceptions;
 using HerederosDelReyBackend.Interfaces;
+using HerederosDelReyBackend.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -75,11 +77,16 @@ namespace HerederosDelReyBackend.Controllers
             return Ok(response);
         }
 
+        [Authorize]
         [HttpGet("Sucursal/{idSucursal:int}/Paginacion")]
-                    public async Task<IActionResult> GetBySucursal(
-                    int idSucursal,
-                    [FromQuery] PostQueryFilter filter)
+        public async Task<IActionResult> GetBySucursal(
+            int idSucursal,
+            [FromQuery] PostQueryFilter filter)
         {
+            // El vendedor solo puede consultar el inventario de su sucursal.
+            if (!User.EsAdministrador())
+                idSucursal = User.IdSucursalToken() ?? 0;
+
             if (idSucursal <= 0)
                 return BadRequest(new { mensaje = "Sucursal inválida" });
 

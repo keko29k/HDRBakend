@@ -104,8 +104,8 @@ public class ClienteService : IClienteService
     }
 
     // La fecha de nacimiento es opcional, pero si se envía debe ser coherente:
-    // anterior a hoy y con una edad entre 18 y 110 años (igual que el formulario).
-    private const int EdadMinimaCliente = 18;
+    // anterior a hoy y con una edad entre 14 y 110 años (igual que el formulario).
+    private const int EdadMinimaCliente = 14;
     private const int EdadMaximaCliente = 110;
 
     private static void ValidarFechaNacimiento(DateOnly? fecha)
